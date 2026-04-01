@@ -1,0 +1,22 @@
+# Secrets — never commit API keys
+.env
+.env.*
+*.pem
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+
+# OS / editor
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.idea/
+.vscode/
+
+# Generated plans (optional — remove this line if you want to track them)
+operation-life-plan-*.md

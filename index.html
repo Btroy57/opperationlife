@@ -1,0 +1,514 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Operation Life — Health, diet & training</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,400&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,500;1,8..60,400&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="css/main.css" />
+  </head>
+  <body>
+    <div class="noise" aria-hidden="true"></div>
+    <header class="site-header">
+      <p class="mark">Operation Life</p>
+      <nav class="nav" aria-label="Primary">
+        <a href="#wizard">Assessment</a>
+        <a href="#disclaimer">Disclaimer</a>
+      </nav>
+    </header>
+
+    <main id="wizard" class="wizard-main">
+      <section class="hero hero-compact">
+        <h1>Your manual for health, nutrition &amp; training</h1>
+        <p class="lede">
+          Enter your metrics and history. You’ll get a starter plan (calorie
+          and macro estimates) plus a <strong>ready-made prompt</strong> to
+          paste into <strong>Claude Sonnet</strong> (or another AI) for a fully
+          tailored diet, workout, and supplement outline.
+        </p>
+      </section>
+
+      <p class="step-indicator" aria-live="polite">
+        <span class="step-dot is-active" data-step="1">1</span>
+        <span class="step-line"></span>
+        <span class="step-dot" data-step="2">2</span>
+        <span class="step-line"></span>
+        <span class="step-dot" data-step="3">3</span>
+        <span class="step-line"></span>
+        <span class="step-dot" data-step="4">4</span>
+      </p>
+
+      <form id="life-form" novalidate>
+        <!-- Step 1: Health metrics -->
+        <div class="wizard-step" data-step="1">
+          <div class="panel">
+            <h2>Health metrics</h2>
+            <p class="field-hint">
+              These fields help estimate energy needs and flag risks. Optional
+              fields improve accuracy.
+            </p>
+
+            <div class="field-row">
+              <label class="field">
+                Age <span class="req">*</span>
+                <input name="age" type="number" min="16" max="100" required />
+              </label>
+              <label class="field">
+                Sex (for BMR formula) <span class="req">*</span>
+                <select name="sex" required>
+                  <option value="">Select</option>
+                  <option value="male">Male</option>
+                  <option value="female">Female</option>
+                  <option value="other">Other / prefer not to say</option>
+                </select>
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field field-height">
+                Height <span class="req">*</span>
+                <div class="height-combo" role="group" aria-label="Height in feet and inches">
+                  <input
+                    name="heightFt"
+                    type="number"
+                    min="4"
+                    max="8"
+                    step="1"
+                    placeholder="ft"
+                    inputmode="numeric"
+                    required
+                  />
+                  <span class="unit">ft</span>
+                  <input
+                    name="heightInch"
+                    type="number"
+                    min="0"
+                    max="11.9"
+                    step="0.1"
+                    placeholder="in"
+                    inputmode="decimal"
+                    required
+                  />
+                  <span class="unit">in</span>
+                </div>
+              </label>
+              <label class="field">
+                Weight <span class="req">*</span>
+                <span class="suffix-wrap">
+                  <input
+                    name="weightLb"
+                    type="number"
+                    min="77"
+                    max="800"
+                    step="0.1"
+                    required
+                /></span>
+                <span class="unit">lb</span>
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                Waist circumference
+                <input
+                  name="waistIn"
+                  type="number"
+                  min="15"
+                  max="80"
+                  step="0.1"
+                  placeholder="optional"
+                />
+                <span class="unit">in</span>
+              </label>
+              <label class="field">
+                Body fat % (if known)
+                <input
+                  name="bodyFatPct"
+                  type="number"
+                  min="5"
+                  max="60"
+                  step="0.1"
+                  placeholder="optional"
+                />
+              </label>
+            </div>
+
+            <label class="field">
+              Typical activity (not counting workouts) <span class="req">*</span>
+              <select name="activityLevel" required>
+                <option value="">Select</option>
+                <option value="sedentary">Mostly seated</option>
+                <option value="light">Light (on feet part of day)</option>
+                <option value="moderate" selected>Moderate</option>
+                <option value="active">Active</option>
+                <option value="very_active">Very active / physical job</option>
+              </select>
+            </label>
+
+            <div class="field-row">
+              <label class="field">
+                Sleep (hours/night) <span class="req">*</span>
+                <input
+                  name="sleepHours"
+                  type="number"
+                  min="3"
+                  max="14"
+                  step="0.5"
+                  value="7"
+                  required
+                />
+              </label>
+              <label class="field">
+                Stress (1 = low, 5 = high) <span class="req">*</span>
+                <input
+                  name="stressLevel"
+                  type="number"
+                  min="1"
+                  max="5"
+                  value="3"
+                  required
+                />
+              </label>
+            </div>
+
+            <div class="field-row">
+              <label class="field">
+                Alcohol
+                <select name="alcohol">
+                  <option value="none">None</option>
+                  <option value="occasional">Occasional</option>
+                  <option value="weekly">Weekly</option>
+                  <option value="daily">Daily</option>
+                </select>
+              </label>
+              <label class="field">
+                Smoking / vaping
+                <select name="smoking">
+                  <option value="no">No</option>
+                  <option value="yes">Yes</option>
+                  <option value="former">Former</option>
+                </select>
+              </label>
+            </div>
+
+            <label class="field">
+              Eating pattern <span class="req">*</span>
+              <select name="dietPattern" required>
+                <option value="omnivore">Omnivore</option>
+                <option value="pescatarian">Pescatarian</option>
+                <option value="vegetarian">Vegetarian</option>
+                <option value="vegan">Vegan</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+
+            <label class="field">
+              Food allergies or intolerances
+              <textarea
+                name="allergies"
+                rows="2"
+                placeholder="e.g. peanuts, lactose"
+              ></textarea>
+            </label>
+
+            <label class="field">
+              Medications (prescription / OTC)
+              <textarea
+                name="medications"
+                rows="2"
+                placeholder="Optional — helps AI flag supplement interactions"
+              ></textarea>
+            </label>
+
+            <label class="field">
+              Supplements you already take
+              <textarea
+                name="supplementsCurrent"
+                rows="2"
+                placeholder="e.g. multivitamin, fish oil"
+              ></textarea>
+            </label>
+
+            <p class="subheading">Optional vitals</p>
+            <div class="field-row">
+              <label class="field">
+                Blood pressure (systolic)
+                <input
+                  name="bpSystolic"
+                  type="number"
+                  min="70"
+                  max="220"
+                  placeholder="mmHg"
+                />
+              </label>
+              <label class="field">
+                Blood pressure (diastolic)
+                <input
+                  name="bpDiastolic"
+                  type="number"
+                  min="40"
+                  max="140"
+                  placeholder="mmHg"
+                />
+              </label>
+              <label class="field">
+                Resting heart rate
+                <input
+                  name="restingHr"
+                  type="number"
+                  min="35"
+                  max="120"
+                  placeholder="bpm"
+                />
+              </label>
+            </div>
+          </div>
+        </div>
+
+        <!-- Step 2: Medical history -->
+        <div class="wizard-step is-hidden" data-step="2" hidden>
+          <div class="panel">
+            <h2>Medical history</h2>
+            <p class="field-hint">
+              Check anything that applies. This helps both the app’s safety
+              notes and the AI prompt—never replace professional care.
+            </p>
+
+            <fieldset class="check-grid">
+              <legend class="visually-hidden">Conditions</legend>
+              <label class="check"
+                ><input type="checkbox" name="med_diabetes" /> Diabetes (any
+                type)</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_prediabetes" /> Prediabetes /
+                insulin resistance</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_thyroid_disorder" /> Thyroid
+                disorder</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_heart_disease" /> Heart disease
+                or stroke history</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_hypertension" /> High blood
+                pressure</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_high_cholesterol" /> High
+                cholesterol / lipids</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_kidney_disease" /> Kidney
+                disease</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_liver_disease" /> Liver
+                disease</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_mental_health_meds" /> Mental
+                health condition (medicated)</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_eating_disorder_history" />
+                History of eating disorder</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_pregnancy" /> Pregnant</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_breastfeeding" />
+                Breastfeeding</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_joint_pain" /> Chronic joint or
+                back pain</label
+              >
+              <label class="check"
+                ><input type="checkbox" name="med_recent_injury" /> Recent
+                injury or surgery (last 6 months)</label
+              >
+            </fieldset>
+
+            <label class="field">
+              Other medical context
+              <textarea
+                name="medicalNotes"
+                rows="3"
+                placeholder="Anything else your clinician should know when reviewing a plan"
+              ></textarea>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 3: Goals -->
+        <div class="wizard-step is-hidden" data-step="3" hidden>
+          <div class="panel">
+            <h2>Fitness &amp; body goals</h2>
+
+            <label class="field">
+              Primary goal <span class="req">*</span>
+              <select name="primaryGoal" required>
+                <option value="">Select</option>
+                <option value="lose_fat">Lose fat</option>
+                <option value="build_muscle">Build muscle</option>
+                <option value="maintain">Maintain weight &amp; health</option>
+                <option value="performance">Sports / performance</option>
+                <option value="general_health">General health &amp; energy</option>
+              </select>
+            </label>
+
+            <label class="field">
+              Describe your goals in your own words <span class="req">*</span>
+              <textarea
+                name="fitnessGoals"
+                rows="6"
+                required
+                placeholder="e.g. Run a 5K in 3 months, feel stronger, improve sleep, reduce back pain…"
+              ></textarea>
+            </label>
+          </div>
+        </div>
+
+        <!-- Step 4: Results -->
+        <div class="wizard-step is-hidden" data-step="4" hidden>
+          <div class="panel results-panel">
+            <h2>Your plan</h2>
+            <p class="field-hint" id="results-intro">
+              Quick numbers below are calculated on your device. Your
+              <strong>workout and diet plan</strong> is generated by
+              <strong>Claude</strong> (Anthropic) on the server when you click
+              Generate — use the Operation Life server so your API key stays
+              private.
+            </p>
+
+            <div id="validation-error" class="alert alert-error" hidden></div>
+
+            <details class="details-block" id="details-numbers" open>
+              <summary>Your numbers &amp; quick estimates</summary>
+              <div id="local-plan" class="local-plan local-plan-nested" hidden>
+                <h3 class="result-heading">Quick estimates</h3>
+                <ul class="stat-list" id="stat-list"></ul>
+                <h3 class="result-heading">Nutrition (starter)</h3>
+                <ul id="diet-list" class="bullet-list"></ul>
+                <h3 class="result-heading">Training (starter)</h3>
+                <ul id="workout-list" class="bullet-list"></ul>
+                <h3 class="result-heading">Supplements (general education)</h3>
+                <ul id="supp-list" class="bullet-list"></ul>
+                <h3 class="result-heading">Important</h3>
+                <ul id="warn-list" class="bullet-list warn-list"></ul>
+              </div>
+            </details>
+
+            <div class="ai-panel" id="ai-panel">
+              <h3 class="result-heading">Personalized workout &amp; diet</h3>
+              <p class="field-hint" id="server-hint"></p>
+
+              <label class="field field-inline">
+                <span class="label-text">AI model</span>
+                <select id="ai-model" name="aiModel">
+                  <option value="claude-3-5-sonnet-20241022">
+                    Claude 3.5 Sonnet (recommended)
+                  </option>
+                  <option value="claude-sonnet-4-20250514">
+                    Claude Sonnet 4
+                  </option>
+                  <option value="claude-3-5-haiku-20241022">
+                    Claude 3.5 Haiku (faster)
+                  </option>
+                </select>
+              </label>
+
+              <div class="hero-actions ai-actions">
+                <button type="button" class="btn primary" id="btn-generate">
+                  Generate plan with AI
+                </button>
+                <button type="button" class="btn ghost" id="btn-download" hidden>
+                  Download plan (.md)
+                </button>
+              </div>
+
+              <p id="ai-loading" class="ai-loading" hidden>Generating your plan…</p>
+
+              <div id="ai-error" class="alert alert-error" hidden></div>
+
+              <div id="ai-result" class="ai-result" hidden>
+                <section class="ai-summary-block">
+                  <h4 class="ai-block-title">Summary for you</h4>
+                  <div id="ai-summary" class="prose ai-prose"></div>
+                </section>
+                <section class="ai-md-section">
+                  <h4 class="ai-block-title">Workout plan</h4>
+                  <div id="ai-workout" class="md-content"></div>
+                </section>
+                <section class="ai-md-section">
+                  <h4 class="ai-block-title">Nutrition &amp; eating plan</h4>
+                  <div id="ai-nutrition" class="md-content"></div>
+                </section>
+                <section class="ai-md-section">
+                  <h4 class="ai-block-title">Supplements</h4>
+                  <div id="ai-supplements" class="md-content"></div>
+                </section>
+                <section class="ai-safety-block">
+                  <h4 class="ai-block-title">Safety</h4>
+                  <div id="ai-safety" class="prose ai-prose"></div>
+                </section>
+              </div>
+            </div>
+
+            <details class="details-block details-advanced">
+              <summary>Manual: copy prompt only</summary>
+              <p class="field-hint">
+                If you are not running the app server, paste this into Claude or
+                another chat instead.
+              </p>
+              <textarea id="sonnet-prompt" readonly rows="12" class="prompt-ta"></textarea>
+              <div class="hero-actions">
+                <button type="button" class="btn ghost" id="copy-prompt">
+                  Copy prompt
+                </button>
+                <button type="button" class="btn ghost" id="copy-done" hidden>
+                  Copied
+                </button>
+              </div>
+            </details>
+          </div>
+        </div>
+
+        <div class="wizard-nav">
+          <button type="button" class="btn ghost" id="btn-back" hidden>
+            Back
+          </button>
+          <button type="button" class="btn primary" id="btn-next">
+            Continue
+          </button>
+        </div>
+      </form>
+
+      <section class="panel muted" id="disclaimer">
+        <h2>Disclaimer</h2>
+        <p>
+          Operation Life is for education and self-management support. It does
+          not diagnose, treat, or prevent disease. Always consult a qualified
+          health professional before changing diet, exercise, or supplements—
+          especially if you are pregnant, have chronic conditions, or take
+          medications.
+        </p>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <p>Operation Life · Health, wellness &amp; supplementation manual</p>
+    </footer>
+
+    <script src="js/app.js" type="module"></script>
+  </body>
+</html>
