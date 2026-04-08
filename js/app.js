@@ -190,6 +190,64 @@ function parseProfile() {
   };
 }
 
+/** @param {ReturnType<typeof parseProfile>} p */
+function profileToAssessment(p) {
+  if (p.age == null) throw new Error("Missing age.");
+  if (p.heightFt == null || p.heightInch == null) {
+    throw new Error("Missing height.");
+  }
+  if (p.weightLb == null) throw new Error("Missing weight.");
+  return {
+    age: p.age,
+    sex: p.sex,
+    height_ft: p.heightFt,
+    height_inch: p.heightInch,
+    weight_lb: p.weightLb,
+    waist_in: p.waistIn,
+    body_fat_pct: p.bodyFatPct,
+    activity_level: p.activityLevel,
+    sleep_hours: p.sleepHours,
+    stress_level: p.stressLevel,
+    alcohol: p.alcohol || "",
+    smoking: p.smoking || "",
+    diet_pattern: p.dietPattern,
+    allergies: p.allergies || "",
+    medications: p.medications || "",
+    supplements_current: p.supplementsCurrent || "",
+    bp_systolic: p.bpSystolic,
+    bp_diastolic: p.bpDiastolic,
+    resting_hr: p.restingHr,
+    medical_flags: { ...p.medicalFlags },
+    medical_notes: p.medicalNotes || "",
+    fitness_goals: p.fitnessGoals || "",
+    primary_goal: p.primaryGoal,
+  };
+}
+
+/** @param {unknown} body @param {Response} res */
+function formatApiError(body, res) {
+  if (body && typeof body === "object" && "detail" in body) {
+    const d = /** @type {{ detail: unknown }} */ (body).detail;
+    if (typeof d === "string") return d;
+    if (Array.isArray(d)) {
+      return d
+        .map((item) => {
+          if (typeof item === "string") return item;
+          if (item && typeof item === "object" && "msg" in item) {
+            const loc = Array.isArray(item.loc) ? item.loc.join(".") : "";
+            const msg = String(item.msg);
+            return loc ? `${loc}: ${msg}` : msg;
+          }
+          return "";
+        })
+        .filter(Boolean)
+        .join("; ");
+    }
+    if (d != null) return JSON.stringify(d);
+  }
+  return res.statusText || "Request failed";
+}
+
 function validateStep(step) {
   if (step === 1) {
     const p = parseProfile();
@@ -237,7 +295,7 @@ async function checkServerHealth() {
     const data = await res.json();
     if (data.anthropic_configured) {
       serverHint.textContent =
-        "Server is ready. Claude will build your workout and nutrition plan from your answers.";
+        "Server is ready. Steps 1–3 are sent to the backend; Claude produces your full training, diet, and supplement plan.";
       serverHint.classList.remove("hint-warn");
       serverHint.classList.add("hint-ok");
     } else {
@@ -347,16 +405,16 @@ btnGenerate?.addEventListener("click", async () => {
   }
 
   const p = parseProfile();
-  let local;
+  let assessment;
   try {
-    local = buildLocalPlan(p);
-  } catch {
-    aiError.textContent = "Could not build context. Check your inputs.";
+    assessment = profileToAssessment(p);
+  } catch (e) {
+    aiError.textContent =
+      e instanceof Error ? e.message : "Could not build assessment payload.";
     aiError.hidden = false;
     return;
   }
 
-  const contextPrompt = buildSonnetPrompt(p, local);
   const model = aiModel?.value || "claude-3-5-sonnet-20241022";
 
   aiError.hidden = true;
@@ -371,20 +429,12 @@ btnGenerate?.addEventListener("click", async () => {
       headers: { "Content-Type": "application/json" },
       body: JSON.stringify({
         model,
-        context_prompt: contextPrompt,
+        assessment,
       }),
     });
     const body = await res.json().catch(() => ({}));
     if (!res.ok) {
-      let detail = res.statusText;
-      if (typeof body.detail === "string") detail = body.detail;
-      else if (Array.isArray(body.detail)) {
-        detail = body.detail
-          .map((d) => (d && typeof d.msg === "string" ? d.msg : ""))
-          .filter(Boolean)
-          .join(" ");
-      } else if (body.detail != null) detail = JSON.stringify(body.detail);
-      throw new Error(detail || "Request failed");
+      throw new Error(formatApiError(body, res));
     }
     lastPlan = body;
     await displayAiPlan(body);
